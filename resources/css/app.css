@@ -1,0 +1,206 @@
+@import 'tailwindcss';
+@import '../../vendor/livewire/flux/dist/flux.css';
+
+@source '../views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../vendor/livewire/flux-pro/stubs/**/*.blade.php';
+@source '../../vendor/livewire/flux/stubs/**/*.blade.php';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-zinc-50: #fafafa;
+    --color-zinc-100: #f5f5f5;
+    --color-zinc-200: #e5e5e5;
+    --color-zinc-300: #d4d4d4;
+    --color-zinc-400: #a3a3a3;
+    --color-zinc-500: #737373;
+    --color-zinc-600: #525252;
+    --color-zinc-700: #404040;
+    --color-zinc-800: #262626;
+    --color-zinc-900: #171717;
+    --color-zinc-950: #0a0a0a;
+
+    --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, monospace;
+
+    /* trawl brand — ocean teal */
+    --color-trawl-50: #f0fdfa;
+    --color-trawl-100: #ccfbf1;
+    --color-trawl-200: #99f6e4;
+    --color-trawl-300: #5eead4;
+    --color-trawl-400: #2dd4bf;
+    --color-trawl-500: #14b8a6;
+    --color-trawl-600: #0d9488;
+    --color-trawl-700: #0f766e;
+    --color-trawl-800: #115e59;
+    --color-trawl-900: #134e4a;
+    --color-trawl-950: #042f2e;
+
+    --color-accent: var(--color-trawl-600);
+    --color-accent-content: var(--color-trawl-700);
+    --color-accent-foreground: var(--color-white);
+
+    /* marketing animations */
+    --animate-marquee: marquee 38s linear infinite;
+    --animate-float-slow: float-slow 9s ease-in-out infinite;
+    --animate-drift: drift 22s linear infinite;
+    --animate-pulse-glow: pulse-glow 4.5s ease-in-out infinite;
+    --animate-rise: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+    --animate-sheen: sheen 7s ease-in-out infinite;
+}
+
+@keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+
+@keyframes float-slow {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-14px); }
+}
+
+@keyframes drift {
+    0% { transform: translate(0, 0); }
+    50% { transform: translate(24px, -18px); }
+    100% { transform: translate(0, 0); }
+}
+
+@keyframes pulse-glow {
+    0%, 100% { opacity: 0.35; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(1.08); }
+}
+
+@keyframes rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes sheen {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+@layer theme {
+    .dark {
+        --color-accent: var(--color-trawl-400);
+        --color-accent-content: var(--color-trawl-300);
+        --color-accent-foreground: var(--color-zinc-950);
+    }
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+@layer base {
+
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, currentColor);
+    }
+}
+
+[data-flux-field]:not(ui-radio, ui-checkbox) {
+    @apply grid gap-2;
+}
+
+[data-flux-label] {
+    @apply  !mb-0 !leading-tight;
+}
+
+input:focus[data-flux-control],
+textarea:focus[data-flux-control],
+select:focus[data-flux-control] {
+    @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
+}
+
+/* ───────────────────────────  marketing decor  ─────────────────────────── */
+
+/* fine technical grid — the "net" Trawl casts over the web */
+.bg-grid {
+    background-image:
+        linear-gradient(to right, color-mix(in oklab, var(--color-trawl-500) 7%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in oklab, var(--color-trawl-500) 7%, transparent) 1px, transparent 1px);
+    background-size: 56px 56px;
+}
+
+/* radial vignette mask so the grid fades at the edges */
+.mask-radial {
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+}
+
+/* horizontal fade for the logo marquee */
+.mask-fade-x {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+
+/* animated brand gradient text */
+.text-gradient {
+    background-image: linear-gradient(110deg, var(--color-trawl-300), var(--color-trawl-500) 40%, #5ec8ff 70%, var(--color-trawl-300));
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: var(--animate-sheen);
+}
+
+/* gradient hairline border via mask trick */
+.border-gradient {
+    position: relative;
+}
+.border-gradient::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(140deg, color-mix(in oklab, var(--color-trawl-400) 55%, transparent), transparent 45%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: 0.7;
+    transition: opacity 0.3s ease;
+}
+.border-gradient:hover::before { opacity: 1; }
+
+/* subtle grain to kill banding on big gradients */
+.bg-grain {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .text-gradient,
+    [class*="animate-"] {
+        animation: none !important;
+    }
+}
+
+/* ───────────────────────  playground JSON tokens  ─────────────────────── */
+/* Rendered onto the dark zinc-950 response block, so colours are tuned for dark. */
+.tok-key  { color: var(--color-trawl-300); }
+.tok-str  { color: #9be8c9; }
+.tok-num  { color: #f0b866; }
+.tok-bool { color: #c4a3ff; }
+.tok-null { color: var(--color-zinc-500); }
+.tok-tag  { color: var(--color-trawl-300); }
+.tok-attr { color: #f0b866; }
+
+/* thin, unobtrusive scrollbars for the console panels */
+.thin-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-zinc-700) transparent;
+}
+.thin-scrollbar::-webkit-scrollbar { width: 8px; height: 8px; }
+.thin-scrollbar::-webkit-scrollbar-thumb {
+    background-color: var(--color-zinc-700);
+    border-radius: 9999px;
+}
+.thin-scrollbar::-webkit-scrollbar-track { background: transparent; }

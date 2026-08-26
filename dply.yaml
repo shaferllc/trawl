@@ -1,0 +1,86 @@
+# dply.yaml — deploy config for Trawl on dply (BYO VM site deploy).
+#
+# Runtime topology mirrors dply's own web/worker split:
+#   • web    — nginx + php-fpm serving public/ (no supervisor processes here)
+#   • worker — Horizon + schedule:work under supervisor (see deploy/supervisor/)
+#   • Managed MySQL + Redis attached as services; servers live on a private VPC.
+#   • Browserless runs on a SEPARATE, network-isolated VPC VM — the app reaches
+#     it over the private network only (BROWSERLESS_URL). dply has no Docker
+#     sidecars, so the browser pool is provisioned out-of-band; see deploy/DEPLOY.md.
+
+build:
+  command: composer install --no-dev --optimize-autoloader && npm ci && npm run build
+  output: public
+  node: "20"
+
+# Release-phase hooks run once per deploy before traffic cuts over to the new
+# release (atomic symlink). Keep them idempotent.
+release:
+  - php artisan migrate --force
+  - php artisan config:cache
+  - php artisan route:cache
+  - php artisan event:cache
+  # Restart queue work against the new code; supervisor brings Horizon back up.
+  - php artisan horizon:terminate
+
+# Long-running processes supervised on the worker tier. dply maps these onto
+# the supervisor templates in deploy/supervisor/ on the worker host(s).
+processes:
+  horizon:
+    command: php artisan horizon
+    tier: worker
+  scheduler:
+    command: php artisan schedule:work
+    tier: worker
+    role: primary   # schedule runs on ONE worker (Schedule::onOneServer + Redis mutex)
+
+# The Laravel scheduler is driven by schedule:work above; this cron is the
+# server-cron fallback if the long-running scheduler process is not used.
+crons:
+  - schedule: "* * * * *"
+    command: php artisan schedule:run
+
+env:
+  public:
+    APP_ENV: production
+    APP_URL: "https://trawl.dev"
+    QUEUE_CONNECTION: redis
+    CACHE_STORE: redis
+    SESSION_DRIVER: redis
+    DB_CONNECTION: mysql
+    LOG_CHANNEL: stack
+    OCTANE_HTTPS: "true"
+  # Secret values live in the dply dashboard / secret store, never in git.
+  secret:
+    - APP_KEY
+    - DB_HOST
+    - DB_PORT
+    - DB_DATABASE
+    - DB_USERNAME
+    - DB_PASSWORD
+    - REDIS_HOST
+    - REDIS_PORT
+    - REDIS_PASSWORD
+    - STRIPE_KEY
+    - STRIPE_SECRET
+    - STRIPE_WEBHOOK_SECRET
+    - STRIPE_PRICE_PRO
+    - STRIPE_PRICE_SCALE
+    - STRIPE_OVERAGE_PRICE_PRO
+    - STRIPE_OVERAGE_PRICE_SCALE
+    - BROWSERLESS_URL
+    - BROWSERLESS_TOKEN
+
+headers:
+  - for: /openapi.json
+    values:
+      Cache-Control: "public, max-age=300"
+  - for: /*
+    values:
+      Strict-Transport-Security: "max-age=31536000; includeSubDomains; preload"
+      X-Content-Type-Options: nosniff
+      Referrer-Policy: strict-origin-when-cross-origin
+
+domains:
+  - trawl.dev
+  - www.trawl.dev
