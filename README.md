@@ -8,7 +8,7 @@ per-plan rate limits.
 
 ## Stack
 
-- **Laravel 13** · PHP 8.3+
+- **Laravel 13** · PHP 8.4+
 - **Livewire 4 + Flux 2** (single-file `pages::` components) · **Fortify** auth
 - **Tailwind v4** (`@theme` tokens, Vite)
 - **Sanctum** + a custom API-key guard · **Cashier** (Stripe) billing
